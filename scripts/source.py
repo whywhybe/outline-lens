@@ -12,8 +12,11 @@ project = f"outline-lens-{version}"
 release = root / "release"
 release.mkdir(exist_ok=True)
 files = [
-    "LICENSE", "README.md", "package.json", "build.mjs", ".gitignore",
+    "LICENSE", "README.md", "README.en.md", "package.json", "build.mjs", ".gitignore",
+    "docs/development.md", "docs/images/markdown.png",
+    "docs/images/chat-zh.png", "docs/images/chat-en.png",
     "src/lens.css", "src/model.js", "src/panel.js", "src/runtime.js",
+    "src/documents.js", "src/markdown.js", "test/markdown.test.cjs", "test/documents.mjs",
     "scripts/archive.mjs", "scripts/source.py", "test/release.test.cjs",
     "test/browser.mjs", "test/stress.mjs", "test/metrics.mjs", "test/titlebar.mjs",
     "docs/acceptance.md", "docs/release-notes.md", ".gitattributes",
@@ -27,7 +30,10 @@ with ZipFile(buffer, 'w') as archive:
             raise ValueError(name)
         info = ZipInfo(f"{project}/{name}")
         info.external_attr = 0o100644 << 16
-        archive.writestr(info, source.read_bytes().replace(b"\r\n", b"\n"), ZIP_DEFLATED, 9)
+        body = source.read_bytes()
+        if source.suffix != ".png":
+            body = body.replace(b"\r\n", b"\n")
+        archive.writestr(info, body, ZIP_DEFLATED, 9)
 with ZipFile(buffer) as archive:
     if archive.testzip() is not None or len(archive.namelist()) != len(files):
         raise ValueError("Invalid archive")

@@ -1,3 +1,33 @@
+# Outline Lens v1.1.0
+
+## 更新说明
+
+**侧栏 Markdown 目录**　打开 Markdown 文件，点击标题栏的列表图标，就能浏览整篇文档的标题。点击屏幕外的章节可直接跳转，编辑选区保持原位。滚动时目录会高亮当前小节。
+
+- 每个打开的 Markdown 标签页分别记住固定和折叠状态。切换到侧边聊天时恢复回答目录，网页、PDF 和纯文本不显示文档目录。
+- 支持顶层井号标题和下划线标题。复杂嵌套语法可能与原生预览有差异。
+- 接入 [Codex Script Loader](https://github.com/JHees/codex-script-loader) 的 GitHub 更新功能。插件 ID 仍为 `local.outline-lens`，权限仍只有 `dom`。自动更新默认关闭。
+
+### 安装与升级
+
+在 Loader 里选择 **从 GitHub 安装**，粘贴 `https://github.com/whywhybe/outline-lens`。也可以下载 [outline-lens-1.1.0.zip](https://github.com/whywhybe/outline-lens/releases/download/v1.1.0/outline-lens-1.1.0.zip)，用 [SHA-256](https://github.com/whywhybe/outline-lens/releases/download/v1.1.0/outline-lens-1.1.0.zip.sha256) 校验后从本地安装。
+
+**从 v1.0.1 或更早版本升级**　旧安装包未声明更新源。请用上述方式覆盖安装一次，之后可在 Loader 中检查更新。
+
+## Release notes
+
+**Markdown outlines in the side pane** Browse the entire document from the title bar, jump to offscreen headings without moving your selection and follow the highlighted section as you scroll.
+
+- Each open Markdown tab remembers its pinned panel and folded sections. Side chats keep their own answer outlines. Web pages, PDFs and plain text have no document outline.
+- The parser recognizes top-level ATX and Setext headings. Complex nested markup may differ from the preview.
+- Script Loader can now check GitHub Releases for updates. The plugin ID remains `local.outline-lens` and the only permission is `dom`. Automatic updates are off by default.
+
+### Install or upgrade
+
+Choose **Install from GitHub** in Script Loader and paste `https://github.com/whywhybe/outline-lens`. Alternatively, install the ZIP linked above. If you use v1.0.1 or earlier, install over it once to enable future update checks.
+
+[使用说明与效果图](https://github.com/whywhybe/outline-lens/blob/v1.1.0/README.md) · [English guide](https://github.com/whywhybe/outline-lens/blob/v1.1.0/README.en.md) · [验收记录 / Test report](https://github.com/whywhybe/outline-lens/blob/v1.1.0/docs/acceptance.md) · [License](https://github.com/whywhybe/outline-lens/blob/v1.1.0/LICENSE)
+
 # Outline Lens v1.0.1
 
 ## What's changed
@@ -18,7 +48,7 @@
 
 [Verification / 验收记录](https://github.com/whywhybe/outline-lens/blob/v1.0.1/docs/acceptance.md) · [MITNC-1.0](https://github.com/whywhybe/outline-lens/blob/v1.0.1/LICENSE)
 
-## Outline Lens v1.0.0
+# Outline Lens v1.0.0
 
 First stable release for Codex Script Loader. Jump between headings in a long answer while keeping the main chat and side chat independent.
 

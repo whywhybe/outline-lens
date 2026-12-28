@@ -13,8 +13,19 @@ test('the release archive, directory, integrity and version agree',()=>{
   const {version}=JSON.parse(read('package.json'))
   const zip='outline-lens-'+version+'.zip'
   const readme=read('README.md')
-  assert.ok(readme.toString().startsWith('# Outline Lens v'+version+'\n'))
-  assert.ok(readme.toString().includes(zip))
+  for(const [file,translation] of [['README.md','README.en.md'],['README.en.md','README.md']]){
+    const page=read(file).toString()
+    assert.ok(page.startsWith('# Outline Lens\n'))
+    assert.doesNotMatch(page,/\b[vV]?\d+\.\d+\.\d+\b/)
+    assert.ok(page.includes(']('+translation+')'))
+    assert.ok(page.includes('](docs/release-notes.md)'))
+    assert.ok(page.includes('https://github.com/whywhybe/outline-lens/releases/latest'))
+    for(const name of ['chat-zh','chat-en','markdown']){
+      const image='docs/images/'+name+'.png'
+      assert.ok(page.includes(']('+image+')'))
+      assert.equal(read(image).subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+    }
+  }
   assert.deepEqual(read('dist/local.outline-lens/README.md'),readme)
   assert.ok(read('docs/release-notes.md').toString().includes(zip))
   const data=read('dist/'+zip),end=data.length-22
@@ -44,6 +55,9 @@ test('the release archive, directory, integrity and version agree',()=>{
   const manifest=JSON.parse(read('dist/local.outline-lens/manifest.json'))
   assert.equal(manifest.version,version)
   assert.equal(manifest.id,'local.outline-lens')
+  assert.deepEqual(manifest.update,{provider:'github-releases',repository:'whywhybe/outline-lens',asset:'outline-lens-{version}.zip'})
+  assert.equal(manifest.update.asset.replace('{version}',version),zip)
+  assert.ok(data.length<8*1024*1024)
   assert.deepEqual(manifest.permissions,['dom'])
   assert.equal(manifest.integrity,'sha256-'+hash(read('dist/local.outline-lens/index.js')))
 })

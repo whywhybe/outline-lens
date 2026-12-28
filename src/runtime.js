@@ -236,6 +236,8 @@ class Reader {
 }
 function start(){
   let stopped=false,task=0
+  const states=new Map(),retried=new WeakSet()
+  const lifecycle=HOST+',.cm-editor,[data-editor-search-surface],'+PANE+','+TAB
   const readers=new Map(),abort=new AbortController(),known=new Set()
   const monitor=new ResizeObserver(watch(list=>{
     for(const {target:s} of list){
@@ -246,13 +248,31 @@ function start(){
   function sync(){
     task=0
     if(stopped||!document.body||!live())return
-    const all=query(document,HOST).filter(s=>!s.querySelector(HOST))
+    const chats=query(document,HOST).filter(s=>!s.querySelector(HOST))
+    const editors=query(document,EDITOR)
+    const all=chats.concat(editors)
+    const tabs=new Map(query(document,TAB).map(t=>[t.getAttribute('aria-controls'),t]))
+    const targets=new Map()
+    for(const s of editors){
+      const pane=s.closest(PANE),tab=tabs.get(pane?.id)
+      if(tab?.getAttribute('aria-selected')!=='true'||!s.clientWidth)continue
+      const target=documentTarget(s,tab,pane)
+      if(target)targets.set(s,target)
+      else if(!retried.has(s)){retried.add(s);schedule()}
+    }
     for(const s of known)if(!all.includes(s)){monitor.unobserve(s);known.delete(s)}
     for(const s of all)if(!known.has(s)){monitor.observe(s);known.add(s)}
-    const hosts=all.filter(s=>s.clientWidth>0&&s.clientHeight>0&&!s.closest('[inert]'))
-    for(const [s,r] of readers)if(!hosts.includes(s)){r.destroy();readers.delete(s)}
+    const hosts=chats.filter(s=>s.clientWidth>0&&s.clientHeight>0&&!s.closest('[inert]')).concat([...targets.keys()])
+    for(const [s,r] of readers){
+      const target=targets.get(s)
+      if(!hosts.includes(s)||r.documentMode&&(!r.valid()||target?.cm!==r.cm||target.tab!==r.tab||target.pane!==r.pane)){
+        r.destroy()
+        readers.delete(s)
+      }
+    }
+    for(const id of states.keys())if(!tabs.has(id))states.delete(id)
     for(const s of hosts){
-      if(!readers.has(s))readers.set(s,new Reader(s))
+      if(!readers.has(s))readers.set(s,targets.has(s)?new DocumentReader(s,targets.get(s),states):new Reader(s))
       else{const r=readers.get(s);if(r.observing)r.refresh();r.requestLayout()}
     }
   }
@@ -266,11 +286,13 @@ function start(){
         if(m.target.closest?.(TITLE_ROW)){
           for(const r of readers.values())r.requestLayout()
         }
-        if(containsMatch(m.target,HOST)){schedule();break}
+        if(m.attributeName==='aria-selected'){
+          if(m.target.matches(TAB)){schedule();break}
+        }else if(containsMatch(m.target,lifecycle)){schedule();break}
         continue
       }
-      if(m.target.closest?.(HOST))continue
-      if(hasMatch(m.addedNodes,HOST)||hasMatch(m.removedNodes,HOST)){schedule();break}
+      if(m.target.closest?.(HOST+',.cm-editor'))continue
+      if(hasMatch(m.addedNodes,lifecycle)||hasMatch(m.removedNodes,lifecycle)){schedule();break}
       // Header replacement can leave the original scroll pane untouched.
       // Layout is frame-coalesced and does not rescan answer text.
       if(m.target.closest?.(TITLE_ROW)||hasMatch(m.addedNodes,TITLE_ROW)||hasMatch(m.removedNodes,TITLE_ROW)){
@@ -284,7 +306,7 @@ function start(){
   function ready(){
     if(stopped)return
     localeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['inert']})
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['inert','aria-selected','aria-controls','data-tab-id']})
     sync()
   }
   if(document.body)ready()
@@ -317,6 +339,7 @@ function start(){
     stopped=true;abort.abort();observer.disconnect();localeObserver.disconnect();monitor.disconnect();known.clear();clearTimeout(task)
     for(const r of readers.values())r.destroy()
     readers.clear()
+    states.clear()
   }
 }
 module.exports={start}

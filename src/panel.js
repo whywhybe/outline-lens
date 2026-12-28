@@ -45,6 +45,14 @@ const copy={
 }
 const language=()=>/^zh(?:[-_]|$)/i.test(document.documentElement.lang||navigator.language)?'zh':'en'
 
+function panelWords(documentMode){
+  const lang=language(),words=copy[lang]
+  if(!documentMode)return words
+  return {...words,...(lang==='zh'?
+    {outline:'文档目录',empty:'当前文档暂无标题',count:n=>'文档目录 · '+n+' 个标题'}:
+    {outline:'Document outline',empty:'No headings in this document',count:n=>'Document outline · '+n+(n===1?' heading':' headings')})}
+}
+
 // Codex renders its toolbar separately from the scroll pane. Match their
 // horizontal bounds, never a localized label or a control inside the transcript.
 const TITLE_ROW='[data-app-shell-header-toolbar],[data-app-shell-tab-row],[data-app-shell-header-slot],[data-app-shell-titlebar]'
@@ -71,11 +79,11 @@ class Panel {
   constructor(owner) {
     this.owner=owner
     this.host=el('div')
-    this.host.dataset.outlineLens=owner.s.closest('[data-work-side-chat],aside')?'side':'main'
+    this.host.dataset.outlineLens=owner.documentMode?'document':owner.s.closest('[data-work-side-chat],aside')?'side':'main'
     this.shadow=this.host.attachShadow({mode:'open'})
     this.host.hidden=true
     const style=el('style',null,CSS)
-    this.words=copy[language()]
+    this.words=panelWords(owner.documentMode)
     this.trigger=button('trigger',this.words.outline,'list')
     this.trigger.setAttribute('aria-expanded','false')
     this.trigger.setAttribute('aria-controls','lens-panel')
@@ -90,7 +98,9 @@ class Panel {
     this.pin=button('pin',this.words.pin,'pin')
     this.lock=button('lock',this.words.lock,'unlock')
     const close=this.close=button('close',this.words.close,'close')
-    header.append(el('strong',null,'Outline Lens'),this.lock,this.pin,close)
+    header.append(el('strong',null,'Outline Lens'))
+    if(!owner.documentMode)header.append(this.lock)
+    header.append(this.pin,close)
     this.tree=el('div','tree')
     this.notice=el('div','notice')
     this.notice.hidden=true
@@ -147,7 +157,7 @@ class Panel {
     label(this.trigger,n==null?this.words.outline:n?this.words.count(n):this.words.empty)
   }
   translate(){
-    this.words=copy[language()]
+    this.words=panelWords(this.owner.documentMode)
     const w=this.words
     this.describe(this.open?this.owner.items.length:null)
     this.panel.setAttribute('aria-label',w.outline)
@@ -280,7 +290,7 @@ class Panel {
     // past the window edge before applying the new widths. They still belong
     // together. Keep the button and pin while the pane intersects the window.
     const visible=r.width>=205&&r.height>=170&&r.right>0&&r.left<innerWidth&&r.top<innerHeight-100
-    const group=visible&&titleActions(r,this.host)
+    const group=visible&&titleActions(this.owner.pane?rect(this.owner.pane):r,this.host)
     if(!group){
       this.host.hidden=true
       this.host.remove()
