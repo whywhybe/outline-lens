@@ -1,14 +1,23 @@
-# Outline Lens
+<div align="center">
 
-**给 Codex 桌面端的长回答和 Markdown 文档加上多级目录。** 从标题栏打开目录，点击标题跳到对应小节。主聊天和侧边聊天各管一栏，Codex 原生问答导航照常使用。
+# Outline Lens for Codex
 
-[English](README.en.md) · [安装](#安装) · [更新说明](docs/release-notes.md) · [下载插件](https://github.com/whywhybe/outline-lens/releases/latest)
+**为主聊天、侧边聊天和 Markdown 文档提供独立的多级目录。**
 
-## 效果预览
+[![权限：dom](https://img.shields.io/badge/permission-dom-14b8a6)](#兼容性与隐私)
+[![许可证：MITNC](https://img.shields.io/badge/license-MITNC-blue)](LICENSE)
+[![运行环境：Codex Script Loader](https://img.shields.io/badge/runtime-Codex%20Script%20Loader-111827)](https://github.com/JHees/codex-script-loader)
+[![运行模式：仅渲染进程](https://img.shields.io/badge/mode-renderer--only-7c3aed)](#兼容性与隐私)
 
-**双栏聊天**　左边看照片检索方案，右边查索引设计。两个目录可以分别固定、折叠和跳转，蓝色高亮跟随各自的阅读位置。
+**简体中文** · [English](README.en.md)
+
+</div>
 
 ![浅色主题下，主聊天定位到按地点筛选，侧边聊天定位到索引字段](docs/images/chat-zh.png)
+
+[下载](https://github.com/whywhybe/outline-lens/releases/latest) · [安装](#安装) · [更新说明](docs/release-notes.md)
+
+**双栏聊天**　从 Codex 桌面端的聊天标题栏打开目录，点击标题就能跳到对应小节。左右两栏可以分别固定目录、折叠层级，高亮跟随各自的阅读位置。Codex 原生问答导航照常使用。
 
 <details>
 <summary>查看深色主题和英文界面</summary>

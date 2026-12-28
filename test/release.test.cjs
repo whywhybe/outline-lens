@@ -15,7 +15,7 @@ test('the release archive, directory, integrity and version agree',()=>{
   const readme=read('README.md')
   for(const [file,translation] of [['README.md','README.en.md'],['README.en.md','README.md']]){
     const page=read(file).toString()
-    assert.ok(page.startsWith('# Outline Lens\n'))
+    assert.match(page,/^# Outline Lens for Codex$/m)
     assert.doesNotMatch(page,/\b[vV]?\d+\.\d+\.\d+\b/)
     assert.ok(page.includes(']('+translation+')'))
     assert.ok(page.includes('](docs/release-notes.md)'))

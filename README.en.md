@@ -1,14 +1,23 @@
-# Outline Lens
+<div align="center">
 
-**Jump to any section of a long answer or Markdown file in Codex Desktop.** Open the outline from the title bar. The main chat and side chat have independent outlines, and the built-in conversation navigator stays available.
+# Outline Lens for Codex
 
-[简体中文](README.md) · [Install](#install) · [Release notes](docs/release-notes.md) · [Download](https://github.com/whywhybe/outline-lens/releases/latest)
+**Independent outlines for the main chat, side chats and Markdown files.**
 
-## Preview
+[![Permission: dom](https://img.shields.io/badge/permission-dom-14b8a6)](#compatibility-and-privacy)
+[![License: MITNC](https://img.shields.io/badge/license-MITNC-blue)](LICENSE)
+[![Runtime: Codex Script Loader](https://img.shields.io/badge/runtime-Codex%20Script%20Loader-111827)](https://github.com/JHees/codex-script-loader)
+[![Mode: renderer only](https://img.shields.io/badge/mode-renderer--only-7c3aed)](#compatibility-and-privacy)
 
-**Two chats side by side** Read the search design on the left and check the indexing details on the right. Each outline tracks your reading position. Pin a panel, fold a branch or jump to a heading without moving the other pane.
+**English** · [简体中文](README.md)
+
+</div>
 
 ![Dark theme with Filter by place selected in the main chat and Index fields in the side chat](docs/images/chat-en.png)
+
+[Download](https://github.com/whywhybe/outline-lens/releases/latest) · [Install](#install) · [Release notes](docs/release-notes.md)
+
+**Two chats side by side** Open the outline from a chat’s title bar in Codex Desktop and select a heading to jump to that section. Each pane tracks your reading position and lets you pin the outline or fold branches independently. The built-in conversation navigator stays available.
 
 <details>
 <summary>View the light theme with Chinese controls</summary>
