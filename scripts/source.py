@@ -1,0 +1,44 @@
+"""Create a portable source release from a positive list, excluding local desktop tooling."""
+import hashlib
+from io import BytesIO
+from tempfile import TemporaryDirectory
+import json
+from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+root = Path(__file__).resolve().parents[1]
+version = json.loads((root / "package.json").read_text(encoding="utf-8"))["version"]
+project = f"outline-lens-{version}"
+release = root / "release"
+release.mkdir(exist_ok=True)
+files = [
+    "LICENSE", "README.md", "package.json", "build.mjs", ".gitignore",
+    "src/lens.css", "src/model.js", "src/panel.js", "src/runtime.js",
+    "scripts/archive.mjs", "scripts/source.py", "test/release.test.cjs",
+    "test/browser.mjs", "test/stress.mjs", "test/metrics.mjs",
+    "docs/acceptance.md", "docs/release-notes.md", ".gitattributes",
+]
+path = release / f"{project}-source.zip"
+buffer = BytesIO()
+with ZipFile(buffer, 'w') as archive:
+    for name in sorted(files):
+        source = root / name
+        if source.is_symlink() or source.resolve() != source or not source.is_file():
+            raise ValueError(name)
+        info = ZipInfo(f"{project}/{name}")
+        info.external_attr = 0o100644 << 16
+        archive.writestr(info, source.read_bytes().replace(b"\r\n", b"\n"), ZIP_DEFLATED, 9)
+with ZipFile(buffer) as archive:
+    if archive.testzip() is not None or len(archive.namelist()) != len(files):
+        raise ValueError("Invalid archive")
+data = buffer.getvalue()
+digest = hashlib.sha256(data).hexdigest()
+checksum = path.with_name(path.name + ".sha256")
+with TemporaryDirectory(dir=release) as stage:
+    package = Path(stage) / path.name
+    label = Path(stage) / checksum.name
+    package.write_bytes(data)
+    label.write_bytes(f"{digest}  {path.name}\n".encode("ascii"))
+    package.replace(path)
+    label.replace(checksum)
+print(path.name, len(files), digest)

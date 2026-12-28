@@ -1,0 +1,14 @@
+{
+  "name": "outline-lens",
+  "version": "1.0.0",
+  "description": "Per-answer heading navigation for Codex Script Loader",
+  "engines": {"node": ">=24"},
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.cjs",
+    "browser": "node build.mjs && node test/browser.mjs",
+    "stress": "node build.mjs && node test/stress.mjs"
+  }
+}
