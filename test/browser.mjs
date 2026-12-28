@@ -1,5 +1,6 @@
 // Detached two-pane fixture. No account, chat history or production profile is used.
 import {createRequire} from 'node:module'
+import {titlebar} from './titlebar.mjs'
 import {loadScriptDescriptor} from '../../codex-script-loader/src/manifest.mjs'
 import {wrapScript} from '../../codex-script-loader/src/injection.mjs'
 import assert from 'node:assert/strict'
@@ -13,7 +14,7 @@ try{
   page.setDefaultTimeout(4000)
   const errors=[]
   page.on('pageerror',e=>errors.push(e.message))
-  await page.setContent(`<style>html{color-scheme:light}body{margin:0;display:flex;padding-top:82px}section{width:50%;height:calc(100vh - 82px);overflow:auto}p{height:180px} h2{font-size:20px}header{position:fixed;top:40px;left:0}</style><header><button>原生</button></header><section data-app-action-timeline-scroll></section><section data-app-action-timeline-scroll data-work-side-chat></section>`)
+  await page.setContent(`<style>html{color-scheme:light}body{margin:0;display:flex;padding-top:82px}section{width:50%;height:calc(100vh - 82px);overflow:auto}p{height:180px} h2{font-size:20px}</style>${titlebar(2)}<section data-app-action-timeline-scroll></section><section data-app-action-timeline-scroll data-work-side-chat></section>`)
   await page.evaluate(()=>{
     const blocks=Array.from({length:140},(_,i)=>'<h'+(1+i%5)+'>'+(i===22||i===77?'同名小节':i+' 很长很长的标题'.repeat(12))+'</h'+(1+i%5)+'><p>内容</p>').join('')
     for(const [i,s] of [...document.querySelectorAll('section')].entries())
@@ -25,6 +26,55 @@ try{
   const handles=()=>page.locator('[data-outline-lens]').count()
   const scroll=()=>page.evaluate(()=>Array.from(document.querySelectorAll('section'),e=>e.scrollTop))
   assert.equal(await handles(),2)
+  const checkToolbar=async()=>{
+    const results=await page.evaluate(()=>[...document.querySelectorAll('.slot')].map((slot,i)=>{
+      const group=slot.querySelector('[data-control-group]'),name=slot.querySelector('.chat-name')
+      const host=group.firstElementChild
+      const b=host.shadowRoot.querySelector('.trigger').getBoundingClientRect()
+      const r=slot.getBoundingClientRect(),s=document.querySelectorAll('section')[i].getBoundingClientRect()
+      return host.dataset.outlineLens===(i?'side':'main')&&name.scrollWidth>name.clientWidth&&
+        b.top>=r.top&&b.bottom<=r.bottom&&b.bottom<s.top&&s.top===82&&
+        b.left>=name.getBoundingClientRect().right&&b.right<=r.right&&
+        document.elementFromPoint(b.x+14,b.y+14)===host&&
+        [...group.querySelectorAll('button')].every(btn=>{
+          const q=btn.getBoundingClientRect()
+          return q.left>=b.right&&q.right<=r.right&&document.elementFromPoint(q.x+14,q.y+14)===btn
+        })
+    }))
+    assert.deepEqual(results,[true,true])
+  }
+  for(const width of [1720,1400,902,898,790,540,1720]){
+    await page.setViewportSize({width,height:1440})
+    await page.waitForTimeout(120)
+    await checkToolbar()
+  }
+  await side.locator('.trigger').click()
+  await side.locator('.pin').click()
+  await page.evaluate(()=>{
+    const old=document.querySelector('[data-app-shell-header-slot] [data-control-group]')
+    window.replacement=old.cloneNode(true)
+    window.replacement.querySelector('[data-outline-lens]').remove()
+    old.remove()
+    const decoy=document.createElement('div')
+    decoy.style.cssText='position:fixed;right:6px;top:43px'
+    decoy.append(window.replacement)
+    document.body.append(decoy)
+  })
+  await page.waitForTimeout(160)
+  assert.equal(await handles(),1)
+  assert.equal(await main.count(),1)
+  await page.evaluate(()=>document.querySelector('[data-app-shell-header-slot]').append(window.replacement))
+  await page.waitForTimeout(160)
+  assert.equal(await side.locator('.panel').isVisible(),false)
+  await checkToolbar()
+  await side.locator('.trigger').click()
+  await side.locator('.pin').click()
+  await side.locator('.pin').press('Home')
+  await page.keyboard.press('Escape')
+  assert.ok(await side.locator('.trigger').evaluate(t=>t.getRootNode().activeElement===t))
+  await side.locator('.trigger').click()
+  await side.locator('.trigger').click()
+  assert.equal(await side.locator('.panel').isVisible(),false)
   for(const view of [main,side]){
     const trigger=view.locator('.trigger')
     assert.equal(await trigger.textContent(),'')
@@ -37,7 +87,7 @@ try{
   assert.equal(await main.locator('.row').count(),140)
   const tree=main.locator('.tree'),panel=main.locator('.panel')
   const size=await panel.boundingBox()
-  assert.ok(size.height<=416 && size.width<=264 && size.x+size.width<860)
+  assert.ok(size.y===86 && size.height<=416 && size.width<=264 && size.x+size.width<860)
   assert.ok(await tree.evaluate(t=>t.scrollHeight>t.clientHeight))
   assert.equal(await panel.evaluate(e=>getComputedStyle(e).backdropFilter),'none')
   const light=await panel.evaluate(e=>getComputedStyle(e).backgroundColor)
@@ -46,6 +96,20 @@ try{
   assert.equal(await panel.isVisible(),false)
   await main.locator('.trigger').click()
   await main.locator('.pin').click()
+  // Capture the intermediate frame seen on a real split-view resize, when
+  // the main chat slides left before the new pane widths are committed.
+  for(const left of [-596,0]){
+    await page.evaluate(left=>{
+      for(const e of [document.querySelector('section'),document.querySelector('.slot')])
+        e.style.transform=left?'translateX('+left+'px)':''
+      window.dispatchEvent(new Event('resize'))
+    },left)
+    await page.waitForTimeout(140)
+    const r=await panel.boundingBox()
+    assert.ok(r&&r.x>=0&&r.x+r.width<=860+left)
+    assert.equal(await main.locator('.pin').getAttribute('aria-pressed'),'true')
+    assert.equal(await handles(),2)
+  }
   await page.evaluate(()=>document.documentElement.style.colorScheme='dark')
   const dark=await panel.evaluate(e=>getComputedStyle(e).backgroundColor)
   assert.notEqual(light,dark)
@@ -117,7 +181,7 @@ try{
   await page.waitForTimeout(100)
   assert.equal(await handles(),0)
   // Model virtualized turns. Only the currently mounted answer has a DOM node.
-  await page.setContent('<style>body{margin:0;padding-top:82px}section{overflow:auto;height:610px}article{position:relative;height:10800px}div[data-virtualized-turn]{position:absolute;width:100%;height:3600px}h2{margin:0;height:650px}</style><section data-app-action-timeline-scroll><article></article></section>')
+  await page.setContent(titlebar(1)+'<style>body{margin:0;padding-top:82px}section{overflow:auto;height:610px}article{position:relative;height:10800px}div[data-virtualized-turn]{position:absolute;width:100%;height:3600px}h2{margin:0;height:650px}</style><section data-app-action-timeline-scroll><article></article></section>')
   await page.evaluate(()=>{
     const s=document.querySelector('section')
     const rows=['a','b','c'].map(turnKey=>({turnKey,conversationId:'test',turn:{items:[{

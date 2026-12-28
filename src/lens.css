@@ -1,5 +1,6 @@
 :host {
-  all: initial; position: fixed; z-index: 32; pointer-events: none;
+  all: initial; display:inline-flex; flex:0 0 28px; width:28px; height:28px;
+  align-self:center; position:relative; pointer-events:none;
   --ink: var(--color-token-text-primary,light-dark(#202124,#eee));
   --sub: var(--color-token-text-secondary,light-dark(#616161,#bbb));
   --base: var(--color-token-main-surface-primary,light-dark(white,#191919));
@@ -23,12 +24,10 @@ svg{height:15px;width:15px;flex:none;pointer-events:none}
   color:var(--ink);background:var(--wash);vertical-align:top;white-space:nowrap}
 .trigger svg{width:16px;height:16px}
 .trigger[aria-expanded=true], button[aria-pressed=true]{background:var(--wash);color:var(--active)}
-.panel{position:fixed;pointer-events:auto;display:flex;flex-direction:column;border-radius:12px;
+.panel{position:fixed;inset:auto;margin:0;padding:0;color:inherit;pointer-events:auto;display:flex;flex-direction:column;border-radius:12px;
   background:linear-gradient(var(--paper),var(--paper)),light-dark(#fff,#242424);
   border:1px solid var(--edge);box-shadow:0 4px 18px #0002,0 1px 3px #0001;
-  overflow:hidden;animation:enter .105s ease-out;overscroll-behavior:contain}
-@keyframes enter{from{transform:translateY(-3px);opacity:0}to{transform:none;opacity:1}}
-@media(prefers-reduced-motion:reduce){.panel{animation:none}}
+  overflow:hidden;overscroll-behavior:contain}
 header{display:flex;align-items:center;padding:7px 7px 7px 11px;gap:2px;
   border-bottom:1px solid var(--edge);color:var(--sub)}
 header strong{flex:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-weight:600;letter-spacing:-.2px}

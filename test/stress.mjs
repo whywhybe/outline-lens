@@ -1,4 +1,5 @@
 import {instrument,measure,heap,delta} from './metrics.mjs'
+import {titlebar} from './titlebar.mjs'
 import {createRequire} from 'node:module'
 import {loadScriptDescriptor} from '../../codex-script-loader/src/manifest.mjs'
 import {wrapScript} from '../../codex-script-loader/src/injection.mjs'
@@ -51,6 +52,7 @@ try{
   },n)
   for(const [chats,heads] of [[1,30],[2,140]]){
     await page.setContent('<style>body{margin:0;display:flex;padding-top:82px}section{flex:1;min-width:0;height:1358px;overflow:auto}p{height:340px}</style>'+Array.from({length:chats},(_,i)=>'<section data-app-action-timeline-scroll '+(i?'data-work-side-chat':'')+'><div data-turn-key="test"><div data-final-response>'+Array.from({length:heads},(_,j)=>'<h'+(j%3+1)+'>问题 '+j+'</h'+(j%3+1)+'><p>一段内容</p>').join('')+'</div></div></section>').join(''))
+    await page.evaluate(html=>document.body.insertAdjacentHTML('afterbegin',html),titlebar(chats))
     await sequence(10)
     const off=await measure(send,3200),base=await elapse()
     await page.evaluate(wrapScript({...desc,source:instrument(desc.source)}))

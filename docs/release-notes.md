@@ -1,4 +1,24 @@
-# Outline Lens v1.0.0
+# Outline Lens v1.0.1
+
+## What's changed
+
+- Each chat now has an outline button in its own title bar. Long titles shorten automatically, keeping the button above the conversation.
+- Pinned outlines stay open when resizing a split view. If Codex temporarily removes a toolbar, its button waits for the toolbar to return.
+- Panels open immediately. Removing the entrance animation reduced CPU use when opening two long outlines together.
+
+**Upgrade** · Download [outline-lens-1.0.1.zip](https://github.com/whywhybe/outline-lens/releases/download/v1.0.1/outline-lens-1.0.1.zip) and install it over the previous version in Script Loader. Reload Outline Lens if needed. The plugin ID and permission (`dom`) are unchanged.
+
+## 本次更新
+
+- 主聊天和侧聊的目录按钮分别嵌入各自的标题栏。聊天名称过长时自动省略，按钮不会再落到正文上方。
+- 调整双栏宽度时，已固定的目录保持展开。若 Codex 暂时移除标题栏，按钮会等标题栏恢复后再显示。
+- 取消展开动画，降低同时打开两个长目录时的 CPU 开销。
+
+**升级方式** · 下载 [outline-lens-1.0.1.zip](https://github.com/whywhybe/outline-lens/releases/download/v1.0.1/outline-lens-1.0.1.zip)，在 Script Loader 中覆盖安装，必要时单独重载 Outline Lens。插件 ID 和权限（`dom`）保持不变。源码压缩包仅供开发使用。
+
+[Verification / 验收记录](https://github.com/whywhybe/outline-lens/blob/v1.0.1/docs/acceptance.md) · [MITNC-1.0](https://github.com/whywhybe/outline-lens/blob/v1.0.1/LICENSE)
+
+## Outline Lens v1.0.0
 
 First stable release for Codex Script Loader. Jump between headings in a long answer while keeping the main chat and side chat independent.
 

@@ -1,17 +1,17 @@
-# Outline Lens v1.0.0
+# Outline Lens v1.0.1
 
 **Jump to a heading in the answer you’re reading.** Outline Lens adds a small outline button to each chat pane in Codex Desktop. It runs through [Codex Script Loader](https://github.com/JHees/codex-script-loader) and keeps the built-in conversation navigator available.
 
-[简体中文](#简体中文) · [Development](#development)
+[简体中文](#简体中文) · [Release notes / 更新说明](https://github.com/whywhybe/outline-lens/releases/tag/v1.0.1) · [Development](#development)
 
 ## Install
 
 1. Start Codex Desktop through Codex Script Loader. For multiple windows, use a Loader build that supports project chat windows.
-2. Download **`outline-lens-1.0.0.zip`** from the [v1.0.0 release assets](https://github.com/whywhybe/outline-lens/releases/tag/v1.0.0). GitHub’s *Source code* archives are for developers.
-3. In the Loader plugin manager, choose installation from a local ZIP. Verify **Outline Lens**, ID `local.outline-lens`, version `1.0.0`, and the single permission `dom`. Install and enable it.
-4. Open a completed answer with headings and click the list icon at the top right of the chat pane.
+2. Download [**outline-lens-1.0.1.zip**](https://github.com/whywhybe/outline-lens/releases/download/v1.0.1/outline-lens-1.0.1.zip). If building locally, find it in `dist/`. Source code archives are for developers.
+3. In the Loader plugin manager, choose installation from a local ZIP. Verify **Outline Lens**, ID `local.outline-lens`, version `1.0.1`, and the single permission `dom`. Install and enable it.
+4. Open a completed answer with headings and click the list icon in the chat title bar. Each pane has its own button. Long titles truncate to leave room for the controls.
 
-Upgrading from a preview? Install the ZIP over the existing plugin with the same ID. If needed, reload only Outline Lens. You can disable or remove it from the plugin manager.
+Upgrading from an earlier version? Install the ZIP over the existing plugin with the same ID. If needed, reload only Outline Lens. You can disable or remove it from the plugin manager.
 
 ## Reading a long answer
 
@@ -32,11 +32,11 @@ Tested on Windows with a multi-window build of Codex Script Loader (commit `c500
 
 - Outline Lens reads rendered final-answer headings and uses conversation and row identifiers to locate a locked answer. It makes no network requests, writes no chat content to storage and needs no separate background program.
 - Heading detection depends on the Codex markup. Returning to a virtualized answer relies on private React row metadata that may change after a client update. If the target has changed, reopen the outline and select a heading again.
-- An unfinished answer or a response without headings may show an empty outline. If the icon is missing, widen the pane and check that the Loader is active in that window.
+- An unfinished answer or a response without headings may show an empty outline. The button waits for the native title bar to appear and never floats over the transcript. If it stays hidden, check that the pane and toolbar are visible and the Loader is active in that window.
 
 ## License
 
-**MIT + NO CLAUDE (MITNC-1.0)** · Copyright (c) 2026 whywhybe. This is a source-available license. It excludes Anthropic and the other parties specified in Section 2. Independent users may use their chosen tools for their own non-Anthropic purposes. Keep the license notice and exclusions with redistributions. See [LICENSE](https://github.com/whywhybe/outline-lens/blob/v1.0.0/LICENSE) or LICENSE.txt in the installation package.
+**MIT + NO CLAUDE (MITNC-1.0)** · Copyright (c) 2026 whywhybe. This is a source-available license. It excludes Anthropic and the other parties specified in Section 2. Independent users may use their chosen tools for their own non-Anthropic purposes. Keep the license notice and exclusions with redistributions. See [LICENSE](https://github.com/whywhybe/outline-lens/blob/v1.0.1/LICENSE) or LICENSE.txt in the installation package.
 
 ## 简体中文
 
@@ -45,9 +45,9 @@ Tested on Windows with a multi-window build of Codex Script Loader (commit `c500
 ### 安装与升级
 
 1. 使用 [Codex Script Loader](https://github.com/JHees/codex-script-loader) 启动 Codex。多窗口需要支持项目聊天窗口的 Loader 版本。
-2. 在 [v1.0.0 发布页](https://github.com/whywhybe/outline-lens/releases/tag/v1.0.0) 下载 **`outline-lens-1.0.0.zip`**。名称包含 Source code 或 source 的压缩包用于开发。
-3. 在 Loader 插件管理页选择从本地 ZIP 安装，确认插件 ID 为 `local.outline-lens`、版本为 `1.0.0`，仅申请 `dom` 权限，随后安装并启用。
-4. 打开带有标题的完整回答，点击本栏右上角的列表图标。旧版用户可以直接安装同 ID 的新包，必要时单独重载 Outline Lens。停用和移除也在插件管理页完成。
+2. 下载 [**outline-lens-1.0.1.zip**](https://github.com/whywhybe/outline-lens/releases/download/v1.0.1/outline-lens-1.0.1.zip)。本地构建后可在 `dist/` 目录中找到。源码压缩包仅供开发。
+3. 在 Loader 插件管理页选择从本地 ZIP 安装，确认插件 ID 为 `local.outline-lens`、版本为 `1.0.1`，仅申请 `dom` 权限，随后安装并启用。
+4. 打开带有标题的完整回答，点击本栏聊天名称右侧的列表图标。长名称会自动截断，为按钮留出位置。旧版用户可以直接安装同 ID 的新包，必要时单独重载 Outline Lens。停用和移除也在插件管理页完成。
 
 ### 使用技巧
 
@@ -61,7 +61,7 @@ Tested on Windows with a multi-window build of Codex Script Loader (commit `c500
 
 已在 Windows 和支持多窗口的 Loader 修复版（提交 `c5007ed`）上测试。其他系统尚未验证。插件读取已渲染的最终回答标题，利用会话和行标识定位已锁定的回答。插件自身不发起网络请求，不持久保存聊天内容，也无需单独的后台程序。
 
-标题识别依赖 Codex 页面结构。跨虚拟列表跳转依赖非公开的 React 行元数据，客户端升级后可能需要适配。若内容发生变化，请重新选择标题。回答尚未完成或没有标题时，目录可能为空。若入口消失，请检查当前窗口是否已加载 Loader，并尝试加宽聊天栏。
+标题识别依赖 Codex 页面结构。跨虚拟列表跳转依赖非公开的 React 行元数据，客户端升级后可能需要适配。若内容发生变化，请重新选择标题。回答尚未完成或没有标题时，目录可能为空。原生标题栏暂时不可用时，按钮会等待标题栏恢复，避免遮挡正文。若按钮持续缺失，请检查聊天栏和标题栏是否可见，以及当前窗口是否已加载 Loader。
 
 ### 许可证
 

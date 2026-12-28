@@ -1,6 +1,6 @@
 {
   "name": "outline-lens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Per-answer heading navigation for Codex Script Loader",
   "engines": {"node": ">=24"},
   "private": true,

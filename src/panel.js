@@ -44,6 +44,29 @@ const copy={
     changed:'The location changed. Select the heading again.',count:n=>'Outline · '+n+(n===1?' heading':' headings')}
 }
 const language=()=>/^zh(?:[-_]|$)/i.test(document.documentElement.lang||navigator.language)?'zh':'en'
+
+// Codex renders its toolbar separately from the scroll pane. Match their
+// horizontal bounds, never a localized label or a control inside the transcript.
+const TITLE_ROW='[data-app-shell-header-toolbar],[data-app-shell-tab-row],[data-app-shell-header-slot],[data-app-shell-titlebar]'
+const TITLE_GROUP='[data-control-group]'
+function titleActions(pane,host){
+  let best=null,score=Infinity
+  for(const group of query(document,TITLE_GROUP)){
+    if(!group.closest(TITLE_ROW)||group.closest(HOST+', [inert], [hidden], [aria-hidden=true]'))continue
+    const b=rect(group),gap=pane.right-b.right
+    if(!b.width||!b.height||b.bottom>pane.top+2||pane.top-b.bottom>60||
+        gap< -10||gap>pane.width*.5||b.left<pane.left-2)continue
+    if(group.querySelector('[data-outline-lens]')&&!group.contains(host))continue
+    const buttons=group.querySelectorAll('button,[role=button]')
+    if(!Array.from(buttons).some(e=>e.offsetWidth))continue
+    // Prefer the chat actions over the separate workspace controls in a single pane.
+    const preferred=group.closest('[data-app-shell-tab-row],[data-app-shell-header-toolbar]')||
+      group.querySelector('[data-chat-share-button]')
+    const rank=Math.abs(gap)+(preferred?0:pane.width)
+    if(rank<score){best=group;score=rank}
+  }
+  return best
+}
 class Panel {
   constructor(owner) {
     this.owner=owner
@@ -57,6 +80,9 @@ class Panel {
     this.trigger.setAttribute('aria-expanded','false')
     this.trigger.setAttribute('aria-controls','lens-panel')
     this.panel=el('section','panel')
+    // The toolbar contains layout and clips descendants. Only the expanded
+    // panel belongs in the top layer, with one manual popover per pane.
+    this.panel.popover='manual'
     this.panel.id='lens-panel'
     this.panel.setAttribute('aria-label',this.words.outline)
     this.panel.hidden=true
@@ -114,8 +140,6 @@ class Panel {
       const i=list.indexOf(this.shadow.activeElement)
       list[clamp(({Home:0,End:list.length-1,ArrowDown:i+1,ArrowUp:i-1})[e.key],0,list.length-1)].focus()
     })
-    // The shadow tree belongs solely to the disposable host. Never attach a listener to the app here.
-    document.body.append(this.host)
   }
   listen(target,type,listener){target.addEventListener(type,listener)}
   get open(){return !this.panel.hidden}
@@ -152,12 +176,13 @@ class Panel {
   }
   show(preview){
     clearTimeout(this.hover);clearTimeout(this.leave)
-    if(this.host.hidden||this.owner.dead)return
+    if(!this.host.isConnected||this.host.hidden||this.owner.dead)return
     this.owner.resume()
     this.owner.refresh()
     if(!this.owner.observing)return
     this.preview=preview
     this.panel.hidden=false
+    if(!this.panel.matches(':popover-open'))this.panel.showPopover()
     this.trigger.setAttribute('aria-expanded','true')
     this.render()
     this.owner.track()
@@ -167,6 +192,7 @@ class Panel {
     clearTimeout(this.hover);clearTimeout(this.leave);clearTimeout(this.messageTimer)
     this.owner.suspend()
     this.describe()
+    if(this.panel.matches(':popover-open'))this.panel.hidePopover()
     this.panel.hidden=true
     this.trigger.setAttribute('aria-expanded','false')
     this.setPinned(false)
@@ -250,35 +276,24 @@ class Panel {
   }
   layout(){
     const s=this.owner.s,r=rect(s)
-    const visible=r.width>=205&&r.height>=170&&r.left>=-2&&r.right<=innerWidth+2&&r.top<innerHeight-100
-    this.host.hidden=!visible
-    if(!visible){if(this.open)this.hide();return}
-    // Use the empty part of the local title strip. Leave native actions and the splitter alone.
-    const y=Math.round(r.top-23)
-    let end=r.right-12,start=r.left+10
-    // Test only the compact strip needed by this button. Avoid asking Chromium
-    // for layout of every offscreen link in a long virtualized conversation.
-    if(y>=14) {
-      for(let tries=0;tries<12;tries++){
-        let obstacle=null
-        for(const dx of [1,9,18,27]){
-          const e=document.elementFromPoint(end-dx,y)
-          if(e===this.host)continue
-          obstacle=e?.closest('button,a[href],[role=tab],[role=button],input,[contenteditable=true]')
-          if(obstacle)break
-        }
-        if(!obstacle)break
-        const q=rect(obstacle)
-        if(q.left<r.left+r.width*.55){start=q.right+7;break}
-        end=q.left-8
-      }
+    // During split-view resize Codex can move both the toolbar and transcript
+    // past the window edge before applying the new widths. They still belong
+    // together. Keep the button and pin while the pane intersects the window.
+    const visible=r.width>=205&&r.height>=170&&r.right>0&&r.left<innerWidth&&r.top<innerHeight-100
+    const group=visible&&titleActions(r,this.host)
+    if(!group){
+      this.host.hidden=true
+      this.host.remove()
+      if(this.open||this.hover||this.leave)this.hide()
+      return
     }
-    const fallback=end-start<28||y<14
-    const left=fallback?r.right-46:end-28,top=fallback?r.top+8:y-14
-    setBox(this.host,{left,top})
-    const {w,h}=sizing(r.width,r.height)
-    const panelTop=fallback?top+34:r.top+4
-    setBox(this.panel,{left:r.right-w-15,top:panelTop,width:w,maxHeight:Math.min(h,innerHeight-panelTop-15)})
+    if(group.firstElementChild!==this.host)group.prepend(this.host)
+    this.host.hidden=false
+    if(this.open&&!this.panel.matches(':popover-open'))this.panel.showPopover()
+    const right=Math.min(r.right,innerWidth)
+    const {w,h}=sizing(Math.max(205,right-Math.max(0,r.left)),r.height)
+    const panelTop=r.top+4
+    setBox(this.panel,{left:Math.max(0,right-w-15),top:panelTop,width:w,maxHeight:Math.min(h,innerHeight-panelTop-15)})
   }
   destroy(){
     this.hide()

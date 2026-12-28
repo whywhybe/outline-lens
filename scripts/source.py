@@ -15,7 +15,7 @@ files = [
     "LICENSE", "README.md", "package.json", "build.mjs", ".gitignore",
     "src/lens.css", "src/model.js", "src/panel.js", "src/runtime.js",
     "scripts/archive.mjs", "scripts/source.py", "test/release.test.cjs",
-    "test/browser.mjs", "test/stress.mjs", "test/metrics.mjs",
+    "test/browser.mjs", "test/stress.mjs", "test/metrics.mjs", "test/titlebar.mjs",
     "docs/acceptance.md", "docs/release-notes.md", ".gitattributes",
 ]
 path = release / f"{project}-source.zip"

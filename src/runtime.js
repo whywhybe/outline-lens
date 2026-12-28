@@ -263,11 +263,19 @@ function start(){
     if(task||!live())return
     for(const m of list){
       if(m.type==='attributes'){
+        if(m.target.closest?.(TITLE_ROW)){
+          for(const r of readers.values())r.requestLayout()
+        }
         if(containsMatch(m.target,HOST)){schedule();break}
         continue
       }
       if(m.target.closest?.(HOST))continue
       if(hasMatch(m.addedNodes,HOST)||hasMatch(m.removedNodes,HOST)){schedule();break}
+      // Header replacement can leave the original scroll pane untouched.
+      // Layout is frame-coalesced and does not rescan answer text.
+      if(m.target.closest?.(TITLE_ROW)||hasMatch(m.addedNodes,TITLE_ROW)||hasMatch(m.removedNodes,TITLE_ROW)){
+        for(const r of readers.values())r.requestLayout()
+      }
     }
   }))
   const localeObserver=new MutationObserver(watch(()=>{
