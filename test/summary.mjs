@@ -1,7 +1,32 @@
 import assert from 'node:assert/strict'
 
 const summaryWidths = [300, 440, 540, 270, 300]
-const fixture = `<style>
+
+function fixture(endSlot) {
+  const title = `<div id="chat-title">${'A long chat title '.repeat(30)}</div>`
+  const controls = `<div data-control-group>
+    <button ${endSlot ? 'data-chat-share-button ' : ''}aria-label="Share">S</button>
+    <div id="summary-controls">
+      <button data-thread-summary-panel-toggle aria-pressed="true">T</button>
+      <button data-app-shell-workspace-layout-toggle>W</button>
+    </div>
+  </div>`
+  const toolbar = endSlot ? `
+    ${title}
+    <div data-app-shell-header-slot="end">
+      <div data-app-shell-control-edge="right">
+        <div>${controls}</div>
+      </div>
+    </div>` : `
+    <div data-app-shell-main-titlebar>
+      <div data-app-shell-tab-row>
+        <div data-app-shell-header-toolbar>
+          ${title}
+          ${controls}
+        </div>
+      </div>
+    </div>`
+  return `<style>
   body{margin:0;--summary-width:0px;--summary-open-width:${summaryWidths[0]}px}
   body[data-summary-open]{--summary-width:var(--summary-open-width)}
   [data-app-shell-titlebar]{position:fixed;inset:36px 0 auto 314px;height:46px}
@@ -21,22 +46,17 @@ const fixture = `<style>
   #summary{left:calc(100% - var(--summary-width));right:0}
   h2{margin:0}
   #chat p{height:680px}
+  ${endSlot ? `
+    body{--sidebar-width:0px}
+    body[data-sidebar-open]{--sidebar-width:315px}
+    [data-app-shell-titlebar]{left:var(--sidebar-width);display:flex;align-items:center;
+      justify-content:space-between;gap:6px}
+    [data-app-shell-header-slot="end"]{flex:none;padding-right:13px;contain:layout style}
+    #chat{left:var(--sidebar-width)}
+  ` : ''}
 </style>
 <header data-app-shell-titlebar>
-  <div data-app-shell-main-titlebar>
-    <div data-app-shell-tab-row>
-      <div data-app-shell-header-toolbar>
-        <div id="chat-title">${'A long chat title '.repeat(30)}</div>
-        <div data-control-group>
-          <button aria-label="Share">S</button>
-          <div id="summary-controls">
-            <button data-thread-summary-panel-toggle aria-pressed="true">T</button>
-            <button data-app-shell-workspace-layout-toggle>W</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
+  ${toolbar}
   <div data-app-shell-panel-header></div>
 </header>
 <main id="chat" data-app-action-timeline-scroll>
@@ -46,13 +66,24 @@ const fixture = `<style>
   </article>
 </main>
 <aside id="summary"><h2>Thread summary</h2></aside>`
+}
 
 export async function checkSummary(browser, source) {
+  for (const [layout, endSlot] of [['main titlebar', false], ['end-slot titlebar', true]]) {
+    try {
+      await checkSummaryLayout(browser, source, endSlot)
+    } catch (cause) {
+      throw new Error(`Summary regression in the ${layout} layout`, {cause})
+    }
+  }
+}
+
+async function checkSummaryLayout(browser, source, endSlot) {
   const viewport = {width: 1720, height: 740}
   const page = await browser.newPage({viewport})
   try {
     page.setDefaultTimeout(4000)
-    await page.setContent(fixture)
+    await page.setContent(fixture(endSlot))
     await page.evaluate(() => {
       const toggle = document.querySelector('[data-thread-summary-panel-toggle]')
       document.body.setAttribute('data-summary-open', '')
@@ -114,6 +145,18 @@ export async function checkSummary(browser, source) {
       assert.equal(Number(await button.getAttribute('data-clicks')), before + 1)
     }
 
+    async function checkSidebar(open) {
+      for (const left of [315, 0]) {
+        const chatLeft = await page.evaluate(left => {
+          document.body.toggleAttribute('data-sidebar-open', left > 0)
+          return document.querySelector('#chat').getBoundingClientRect().left
+        }, left)
+        assert.equal(chatLeft, left, `chat left edge with sidebar ${left ? 'open' : 'closed'}`)
+        await checkLayout(open)
+        for (const button of [share, toggle, workspace]) await button.click({trial: true})
+      }
+    }
+
     await page.evaluate(source)
     assert.equal(await toggle.getAttribute('aria-pressed'), 'true')
     assert.equal(await page.locator('[data-app-action-timeline-scroll]').count(), 1)
@@ -126,6 +169,7 @@ export async function checkSummary(browser, source) {
       await clickNative(toggle)
       assert.equal(await toggle.getAttribute('aria-pressed'), String(open))
       await checkLayout(open)
+      if (endSlot) await checkSidebar(open)
       for (const width of [1540, 1320, 1500, viewport.width]) {
         await page.setViewportSize({...viewport, width})
         await checkLayout(open)
@@ -159,8 +203,15 @@ export async function checkSummary(browser, source) {
     })
 
     // Keep the chat and summary controls mounted, with no native chat action.
+    // With the summary closed, both remaining controls are inside the chat bounds.
+    if (endSlot) {
+      await clickNative(toggle)
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false')
+      await checkLayout(false)
+    }
     await share.evaluate(button => button.remove())
     await handles.waitFor({state: 'hidden'})
+    if (endSlot) assert.equal(await handles.count(), 0)
     await clickNative(workspace)
   } finally {
     await page.close()

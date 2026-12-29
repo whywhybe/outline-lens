@@ -1,3 +1,27 @@
+# Outline Lens v1.1.2
+
+## 更新说明
+
+- 修复 ChatGPT 模式下打开右侧「摘要」后主聊天目录消失的问题。左侧导航栏展开或收起时，目录都保留在标题栏的分享按钮左侧。
+- 在插件清单中明确标注作者，并将中英文 README 标题链接到项目仓库。Windows 版 Script Loader 0.6.7 的插件列表现在显示 `whywhybe` 和 `github.com/whywhybe/outline-lens`。GitHub 更新源保持不变。
+
+### 安装与升级
+
+在 [Codex Script Loader](https://github.com/JHees/codex-script-loader) 中检查插件更新，或从 [Outline Lens 仓库](https://github.com/whywhybe/outline-lens) 安装。从 v1.0.1 或更早版本升级时，请先覆盖安装一次。
+
+[安装包 outline-lens-1.1.2.zip](https://github.com/whywhybe/outline-lens/releases/download/v1.1.2/outline-lens-1.1.2.zip) · [SHA-256 校验文件](https://github.com/whywhybe/outline-lens/releases/download/v1.1.2/outline-lens-1.1.2.zip.sha256)
+
+## Release notes
+
+- Keep the main chat outline to the left of Share when Summary opens in a ChatGPT window, with the navigation sidebar either open or closed.
+- Set the author explicitly and link both README titles to the project. Script Loader 0.6.7 on Windows now shows `whywhybe` and `github.com/whywhybe/outline-lens` in the plugin list. The GitHub update source is unchanged.
+
+Use **Check for plugin updates** in [Codex Script Loader](https://github.com/JHees/codex-script-loader) or install from the [Outline Lens repository](https://github.com/whywhybe/outline-lens). For v1.0.1 or earlier, install over the existing copy once.
+
+[验收记录 / Test report](https://github.com/whywhybe/outline-lens/blob/v1.1.2/docs/acceptance.md) · [License](https://github.com/whywhybe/outline-lens/blob/v1.1.2/LICENSE)
+
+---
+
 # Outline Lens v1.1.1
 
 ## 更新说明

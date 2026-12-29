@@ -58,13 +58,11 @@ function panelWords(documentMode){
 const TITLE_ROW='[data-app-shell-header-toolbar],[data-app-shell-tab-row],[data-app-shell-header-slot],[data-app-shell-titlebar]'
 const TITLE_GROUP='[data-control-group]'
 const SUMMARY_TOGGLE='[data-thread-summary-panel-toggle]'
+const END_SLOT='[data-app-shell-titlebar] [data-app-shell-header-slot="end"]'
 // With Summary open, the main toolbar still owns the chat actions but also
 // contains the dock to their right. Only measure native actions on the chat
-// side. The share button doesn't always carry data-chat-share-button here.
-function sharedChatGap(group,pane,buttons){
-  const toggle=group.querySelector(SUMMARY_TOGGLE+'[aria-pressed=true]')
-  if(!toggle?.offsetWidth||rect(toggle).left<pane.right-2||
-    !group.closest('[data-app-shell-main-titlebar]'))return Infinity
+// side. The main titlebar doesn't always mark the Share button.
+function chatActionGap(pane,buttons){
   let gap=Infinity
   for(const button of buttons){
     if(!button.offsetWidth||button.matches(SUMMARY_TOGGLE+',[data-app-shell-workspace-layout-toggle]')||
@@ -85,7 +83,16 @@ function titleActions(pane,host){
     if(gap< -10&&host.dataset.outlineLens!=='main')continue
     if(group.querySelector('[data-outline-lens]')&&!group.contains(host))continue
     const buttons=group.querySelectorAll('button,[role=button]')
-    if(gap< -10)gap=sharedChatGap(group,pane,buttons)
+    const endToggle=host.dataset.outlineLens==='main'&&group.closest(END_SLOT)&&group.querySelector(SUMMARY_TOGGLE)
+    if(gap< -10){
+      const toggle=endToggle||group.querySelector(SUMMARY_TOGGLE)
+      if(!toggle?.offsetWidth||toggle.getAttribute('aria-pressed')!=='true'||rect(toggle).left<pane.right-2)continue
+      if(!endToggle&&!group.closest('[data-app-shell-main-titlebar]'))continue
+    }
+    // In ChatGPT windows the end slot also contains workspace controls.
+    // Only the direct Share button identifies the chat, even with Summary closed.
+    if(endToggle)gap=chatActionGap(pane,group.querySelectorAll(':scope > [data-chat-share-button]'))
+    else if(gap< -10)gap=chatActionGap(pane,buttons)
     if(gap>pane.width*.5)continue
     if(!Array.from(buttons).some(e=>e.offsetWidth))continue
     // Prefer the chat actions over the separate workspace controls in a single pane.

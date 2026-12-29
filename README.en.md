@@ -1,6 +1,6 @@
 <div align="center">
 
-# Outline Lens for Codex
+# [Outline Lens for Codex](https://github.com/whywhybe/outline-lens)
 
 **Independent outlines for the main chat, side chats and Markdown files.**
 

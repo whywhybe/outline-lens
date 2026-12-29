@@ -11,7 +11,7 @@ const id='local.outline-lens'
 const source=['"use strict";','const CSS='+JSON.stringify(read('src/lens.css'))+';',
   ...['model','markdown','panel','documents','runtime'].map(f=>read('src/'+f+'.js'))].join('\n')
 new Script('(function(module,exports,api){\n'+source+'\n})')
-const manifest={schemaVersion:1,id,name:'Outline Lens',version,
+const manifest={schemaVersion:1,id,name:'Outline Lens',version,author:'whywhybe',
   description:'回答与 Markdown 文档目录 · Chat and Markdown outlines',
   update:{provider:'github-releases',repository:'whywhybe/outline-lens',asset:'outline-lens-{version}.zip'},
   main:'index.js',scope:'renderer',runAt:'document-start',

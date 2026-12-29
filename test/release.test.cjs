@@ -12,10 +12,12 @@ const hash=b=>createHash('sha256').update(b).digest('hex')
 test('the release archive, directory, integrity and version agree',()=>{
   const {version}=JSON.parse(read('package.json'))
   const zip='outline-lens-'+version+'.zip'
+  const repository='https://github.com/whywhybe/outline-lens'
   const readme=read('README.md')
   for(const [file,translation] of [['README.md','README.en.md'],['README.en.md','README.md']]){
     const page=read(file).toString()
-    assert.match(page,/^# Outline Lens for Codex$/m)
+    assert.equal(page.match(/^# .+$/m)?.[0],`# [Outline Lens for Codex](${repository})`,file)
+    assert.equal(page.slice(0,800).match(/https:\/\/github\.com\/[^\s)]+/)?.[0],repository,file)
     assert.doesNotMatch(page,/\b[vV]?\d+\.\d+\.\d+\b/)
     assert.ok(page.includes(']('+translation+')'))
     assert.ok(page.includes('](docs/release-notes.md)'))
@@ -55,6 +57,7 @@ test('the release archive, directory, integrity and version agree',()=>{
   const manifest=JSON.parse(read('dist/local.outline-lens/manifest.json'))
   assert.equal(manifest.version,version)
   assert.equal(manifest.id,'local.outline-lens')
+  assert.equal(manifest.author,'whywhybe')
   assert.deepEqual(manifest.update,{provider:'github-releases',repository:'whywhybe/outline-lens',asset:'outline-lens-{version}.zip'})
   assert.equal(manifest.update.asset.replace('{version}',version),zip)
   assert.ok(data.length<8*1024*1024)

@@ -1,6 +1,6 @@
 {
   "name": "outline-lens",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Chat and Markdown outlines for Codex Script Loader",
   "engines": {"node": ">=24"},
   "private": true,

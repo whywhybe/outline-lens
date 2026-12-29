@@ -1,6 +1,6 @@
 <div align="center">
 
-# Outline Lens for Codex
+# [Outline Lens for Codex](https://github.com/whywhybe/outline-lens)
 
 **为主聊天、侧边聊天和 Markdown 文档提供独立的多级目录。**
 
