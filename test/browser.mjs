@@ -1,6 +1,7 @@
 // Detached two-pane fixture. No account, chat history or production profile is used.
 import {createRequire} from 'node:module'
 import {titlebar} from './titlebar.mjs'
+import {checkSummary} from './summary.mjs'
 import {loadScriptDescriptor} from '../../codex-script-loader/src/manifest.mjs'
 import {wrapScript} from '../../codex-script-loader/src/injection.mjs'
 import assert from 'node:assert/strict'
@@ -10,6 +11,8 @@ const browser=await chromium.launch({channel:process.env.CHROMIUM_CHANNEL||'msed
 const descriptor=await loadScriptDescriptor('dist/local.outline-lens')
 const source=wrapScript(descriptor)
 try{
+  await checkSummary(browser,source)
+  console.log('PASS Summary: shared toolbar, resizing, pin, lock, jump and missing chat action')
   const page=await browser.newPage({viewport:{width:1720,height:1440}})
   page.setDefaultTimeout(4000)
   const errors=[]

@@ -1,3 +1,27 @@
+# Outline Lens v1.1.1
+
+## 更新说明
+
+- 修复打开 Codex「摘要」后主聊天目录图标消失的问题。即使主聊天和摘要共用一组按钮，目录也会留在聊天标题栏的分享按钮左侧。
+- 可以在固定或锁定目录时开关摘要、拖动分隔线。摘要区域不会出现额外的目录。保留侧边聊天和 Markdown 文档的独立目录。
+- 插件 ID 仍为 `local.outline-lens`，仅需 `dom` 权限。无需改动 Script Loader 或 Better UI。
+
+### 安装与升级
+
+在 [Codex Script Loader](https://github.com/JHees/codex-script-loader) 中为 Outline Lens 检查更新，或选择「从 GitHub 安装」并粘贴 `https://github.com/whywhybe/outline-lens`。从 v1.0.1 或更早版本升级时，请覆盖安装一次。
+
+[安装包 outline-lens-1.1.1.zip](https://github.com/whywhybe/outline-lens/releases/download/v1.1.1/outline-lens-1.1.1.zip) · [SHA-256 校验文件](https://github.com/whywhybe/outline-lens/releases/download/v1.1.1/outline-lens-1.1.1.zip.sha256)
+
+## Release notes
+
+- Fixed the missing main chat outline button when the Summary panel is open. The button stays to the left of Share in the chat title bar, even when Codex groups the controls for both panes together.
+- Pinned and locked outlines stay in place while you toggle or resize Summary. Side chats and Markdown files keep their own outlines.
+- The plugin ID remains `local.outline-lens` and the only permission is `dom`. No changes to Script Loader or Better UI are required.
+
+Check for updates in Script Loader, install from GitHub using `https://github.com/whywhybe/outline-lens`, or install the ZIP above. For v1.0.1 and earlier, install over the existing copy once.
+
+[验收记录 / Test report](https://github.com/whywhybe/outline-lens/blob/v1.1.1/docs/acceptance.md) · [License](https://github.com/whywhybe/outline-lens/blob/v1.1.1/LICENSE)
+
 # Outline Lens v1.1.0
 
 ## 更新说明

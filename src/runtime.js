@@ -283,9 +283,11 @@ function start(){
     if(task||!live())return
     for(const m of list){
       if(m.type==='attributes'){
+        if(m.attributeName==='aria-pressed'&&!m.target.matches(SUMMARY_TOGGLE))continue
         if(m.target.closest?.(TITLE_ROW)){
           for(const r of readers.values())r.requestLayout()
         }
+        if(m.attributeName==='aria-pressed')continue
         if(m.attributeName==='aria-selected'){
           if(m.target.matches(TAB)){schedule();break}
         }else if(containsMatch(m.target,lifecycle)){schedule();break}
@@ -306,7 +308,7 @@ function start(){
   function ready(){
     if(stopped)return
     localeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['lang']})
-    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['inert','aria-selected','aria-controls','data-tab-id']})
+    observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['inert','aria-selected','aria-controls','data-tab-id','aria-pressed']})
     sync()
   }
   if(document.body)ready()

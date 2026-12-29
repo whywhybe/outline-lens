@@ -57,15 +57,36 @@ function panelWords(documentMode){
 // horizontal bounds, never a localized label or a control inside the transcript.
 const TITLE_ROW='[data-app-shell-header-toolbar],[data-app-shell-tab-row],[data-app-shell-header-slot],[data-app-shell-titlebar]'
 const TITLE_GROUP='[data-control-group]'
+const SUMMARY_TOGGLE='[data-thread-summary-panel-toggle]'
+// With Summary open, the main toolbar still owns the chat actions but also
+// contains the dock to their right. Only measure native actions on the chat
+// side. The share button doesn't always carry data-chat-share-button here.
+function sharedChatGap(group,pane,buttons){
+  const toggle=group.querySelector(SUMMARY_TOGGLE+'[aria-pressed=true]')
+  if(!toggle?.offsetWidth||rect(toggle).left<pane.right-2||
+    !group.closest('[data-app-shell-main-titlebar]'))return Infinity
+  let gap=Infinity
+  for(const button of buttons){
+    if(!button.offsetWidth||button.matches(SUMMARY_TOGGLE+',[data-app-shell-workspace-layout-toggle]')||
+      button.closest('[hidden],[inert],[aria-hidden=true]'))continue
+    const b=rect(button)
+    if(b.left>=pane.left-2&&b.right<=pane.right+2&&b.bottom<=pane.top+2&&pane.top-b.bottom<=60)
+      gap=Math.min(gap,pane.right-b.right)
+  }
+  return gap
+}
 function titleActions(pane,host){
   let best=null,score=Infinity
   for(const group of query(document,TITLE_GROUP)){
     if(!group.closest(TITLE_ROW)||group.closest(HOST+', [inert], [hidden], [aria-hidden=true]'))continue
-    const b=rect(group),gap=pane.right-b.right
-    if(!b.width||!b.height||b.bottom>pane.top+2||pane.top-b.bottom>60||
-        gap< -10||gap>pane.width*.5||b.left<pane.left-2)continue
+    const b=rect(group)
+    if(!b.width||!b.height||b.bottom>pane.top+2||pane.top-b.bottom>60||b.left<pane.left-2)continue
+    let gap=pane.right-b.right
+    if(gap< -10&&host.dataset.outlineLens!=='main')continue
     if(group.querySelector('[data-outline-lens]')&&!group.contains(host))continue
     const buttons=group.querySelectorAll('button,[role=button]')
+    if(gap< -10)gap=sharedChatGap(group,pane,buttons)
+    if(gap>pane.width*.5)continue
     if(!Array.from(buttons).some(e=>e.offsetWidth))continue
     // Prefer the chat actions over the separate workspace controls in a single pane.
     const preferred=group.closest('[data-app-shell-tab-row],[data-app-shell-header-toolbar]')||
