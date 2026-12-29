@@ -67,4 +67,4 @@ https://github.com/whywhybe/outline-lens
 
 [开发指南](docs/development.md) · [验收记录](docs/acceptance.md) · [许可证（MIT + NO CLAUDE）](LICENSE)
 
-感谢 [JHees](https://github.com/JHees) 开发 [Codex Script Loader](https://github.com/JHees/codex-script-loader)，并通过 [Better UI](https://github.com/JHees/better-ui-improvements-for-codex) 提供 Markdown 集成参考。Outline Lens 独立维护，无需安装 Better UI。
+感谢 [JHees](https://github.com/JHees) 开发 [Codex Script Loader](https://github.com/JHees/codex-script-loader)。

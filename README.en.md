@@ -67,4 +67,4 @@ Pin and lock work independently. Controls follow the Codex theme and interface l
 
 [Development](docs/development.md) · [Test report](docs/acceptance.md) · [License (MIT + NO CLAUDE)](LICENSE)
 
-Thanks to [JHees](https://github.com/JHees) for [Codex Script Loader](https://github.com/JHees/codex-script-loader) and the Markdown integration example in [Better UI](https://github.com/JHees/better-ui-improvements-for-codex). Outline Lens is independently maintained and works without Better UI.
+Thanks to [JHees](https://github.com/JHees) for developing [Codex Script Loader](https://github.com/JHees/codex-script-loader).
